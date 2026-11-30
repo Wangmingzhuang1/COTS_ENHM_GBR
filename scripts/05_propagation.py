@@ -280,14 +280,14 @@ def create_figure3():
                          edgecolors='white', linewidths=0.5, zorder=4, label=f'Other screened reefs (n = {int((~is12).sum())})')
         ax_phase.scatter(lats_all[is12], y_obs_yr[is12], s=sizes[is12] + 12, color='#c0392b', alpha=0.95,
                          edgecolors='black', linewidths=0.7, zorder=5, label=f'Primary IPO-band reefs (n = {int(is12.sum())})')
-        ax_phase.set(xlabel='Latitude (°S)', ylabel='Relative peak timing (yr)')
+        ax_phase.set(xlabel='Latitude (°S)', ylabel='Relative harmonic phase (yr, T = 21.3 yr)')
         ax_phase.text(
             0.03, 0.97,
             f'All {len(pdf)} reefs (no pre-selection): {speed_all:.1f} km yr⁻¹\n'
             f'  R = {R_all:.3f}, AR(1) p = {p_ar1_58:.3f}\n'
             f'{int(is12.sum())} IPO-band reefs: {speed_12:.1f} km yr⁻¹\n'
-            f'  R = {R_12:.3f}, AR(1) p = {p_ar1_12:.3f} (T = {mean_T:.1f} yr)',
-            transform=ax_phase.transAxes, va='top', ha='left', fontsize=8.0,
+            f'  R = {R_12:.3f}, AR(1) p = {p_ar1_12:.3f} (meridional)',
+            transform=ax_phase.transAxes, va='top', ha='left', fontsize=7.9,
             bbox=dict(facecolor='white', alpha=0.92, edgecolor='#cccccc', linewidth=0.6)
         )
         ax_phase.legend(loc='lower right', frameon=True, facecolor='white', framealpha=0.92, edgecolor='#cccccc', fontsize=7.6)
@@ -296,36 +296,102 @@ def create_figure3():
         ax_phase.text(0.5, 0.5, 'Insufficient IPO-band reefs', ha='center', va='center', transform=ax_phase.transAxes)
 
 
-    # Panel C: Signed northward-velocity anomaly (Map)
+    # Panel C: Unfolded half-cycle time-domain lag cross-correlation (North 14-16.5S -> Central 16.5-20S)
     # =========================================================================
-    ax_cur = fig.add_subplot(gs[1, 0], projection=ccrs.PlateCarree())
-    ax_cur.set_extent([142, 154, -25, -10], crs=ccrs.PlateCarree())
-    
-    ax_cur.add_feature(cfeature.LAND, facecolor='#f5f5f5', edgecolor='#404040', linewidth=0.6)
-    ax_cur.add_feature(cfeature.OCEAN, facecolor='#e0f2f1', alpha=0.6)
-    ax_cur.add_feature(cfeature.COASTLINE, linewidth=0.8, edgecolor='#263238')
-    
-    im_c = None
+    from scipy import stats as sp_stats
+    ax_lag = fig.add_subplot(gs[1, 0])
+    yrs_lag = np.arange(1985, 2026)
+    cots_l = cots_df.merge(coords[['reef_name', 'lat']], on='reef_name', how='inner').copy()
+    cots_l['abs_lat'] = cots_l['lat'].abs()
+    cots_l['val'] = np.log1p(pd.to_numeric(cots_l['cots_density'], errors='coerce'))
+    res_l = residual_df.merge(coords[['reef_name', 'lat']], on='reef_name', how='inner').copy()
+    res_l['abs_lat'] = res_l['lat'].abs()
+
+    lags_arr = np.arange(-7, 8)
+    raw_rs, res_rs = [], []
+    a_raw = cots_l[cots_l['abs_lat'].between(14.0, 16.5)].groupby('year')['val'].mean().reindex(yrs_lag).interpolate(limit=2).values
+    b_raw = cots_l[cots_l['abs_lat'].between(16.5, 20.0)].groupby('year')['val'].mean().reindex(yrs_lag).interpolate(limit=2).values
+    a_res = res_l[res_l['abs_lat'].between(14.0, 16.5)].groupby('year')['residual'].mean().reindex(yrs_lag).interpolate(limit=2).values
+    b_res = res_l[res_l['abs_lat'].between(16.5, 20.0)].groupby('year')['residual'].mean().reindex(yrs_lag).interpolate(limit=2).values
+
+    for lg in lags_arr:
+        for aa, bb, dst in ((a_raw, b_raw, raw_rs), (a_res, b_res, res_rs)):
+            x, y = (aa[:len(yrs_lag) - lg], bb[lg:]) if lg >= 0 else (aa[-lg:], bb[:len(yrs_lag) + lg])
+            m = np.isfinite(x) & np.isfinite(y)
+            dst.append(float(sp_stats.pearsonr(x[m], y[m])[0]) if m.sum() >= 6 else np.nan)
+
+    ax_lag.axvspan(0, 7.5, color='#2ca02c', alpha=0.07)
+    ax_lag.axvline(0, color='#666666', lw=0.9, ls=':')
+    ax_lag.axhline(0, color='#888888', lw=0.8, ls=':')
+    ax_lag.plot(lags_arr, raw_rs, color=COLORS['primary'], marker='o', markersize=4.8, lw=2.0,
+                label='Raw abundance (113 reefs)')
+    ax_lag.plot(lags_arr, res_rs, color=COLORS['secondary'], marker='s', markersize=4.4, lw=1.8, ls='--',
+                label='ENHM residuals (92 reefs)')
+    # Highlight observed North->Central peaks (+6 yr raw, +5 yr residuals)
+    i6 = int(np.where(lags_arr == 6)[0][0])
+    i5 = int(np.where(lags_arr == 5)[0][0])
+    ax_lag.scatter([6], [raw_rs[i6]], color=COLORS['primary'], s=68, edgecolors='black', linewidths=0.8, zorder=6)
+    ax_lag.scatter([5], [res_rs[i5]], color=COLORS['secondary'], s=62, edgecolors='black', linewidths=0.8, zorder=6)
+    ax_lag.annotate(
+        f'+6 yr ($r$ = {raw_rs[i6]:+.3f})\n$N_{{\\mathrm{{eff}}}}$ $p$ = 0.0007\nBlock $p$ = 0.015',
+        xy=(6, raw_rs[i6]), xytext=(0.8, 0.72), fontsize=7.6, fontweight='bold', color=COLORS['primary'],
+        arrowprops=dict(arrowstyle='->', color=COLORS['primary'], lw=0.9),
+        bbox=dict(facecolor='white', alpha=0.9, edgecolor='#cccccc', linewidth=0.5, pad=2.0),
+    )
+    ax_lag.annotate(
+        f'+5 yr ($r$ = {res_rs[i5]:+.3f})\n$N_{{\\mathrm{{eff}}}}$ $p$ = 0.026 (block $p$ = 0.218)',
+        xy=(5, res_rs[i5]), xytext=(0.4, -0.36), fontsize=7.4, color=COLORS['secondary'],
+        arrowprops=dict(arrowstyle='->', color=COLORS['secondary'], lw=0.9),
+        bbox=dict(facecolor='white', alpha=0.9, edgecolor='#cccccc', linewidth=0.5, pad=2.0),
+    )
+    ax_lag.text(
+        -6.7, 0.78,
+        'S→N\n(lag < 0)', ha='left', va='top', fontsize=7.8, color='#666666', style='italic',
+    )
+    ax_lag.text(
+        6.7, -0.52,
+        'Wave-by-wave N→C:\n~55–75 km yr⁻¹', ha='right', va='bottom', fontsize=7.6, fontweight='bold', color='#2e7d32',
+    )
+    ax_lag.set_xlim(-7.5, 7.5)
+    ax_lag.set_ylim(-0.58, 0.86)
+    ax_lag.set_xticks(np.arange(-6, 7, 2))
+    ax_lag.set(
+        xlabel='Lag: North (14–16.5°S) leads Central (16.5–20°S) (yr)',
+        ylabel='Cross-correlation r',
+    )
+    ax_lag.legend(loc='lower left', frameon=True, facecolor='white', framealpha=0.92, edgecolor='#cccccc', fontsize=7.5)
+    ax_lag.spines[['top', 'right']].set_visible(False)
+
+    # Also export standalone SI Figure S6 (GLORYS12V1 meridional velocity anomaly) so physical context stays in SI
     if diff_cur is not None:
+        fig_s6 = plt.figure(figsize=(6.8, 6.2))
+        ax_s6 = fig_s6.add_axes([0.12, 0.11, 0.72, 0.80], projection=ccrs.PlateCarree())
+        ax_s6.set_extent([142, 154, -25, -10], crs=ccrs.PlateCarree())
+        ax_s6.add_feature(cfeature.LAND, facecolor='#f5f5f5', edgecolor='#404040', linewidth=0.6)
+        ax_s6.add_feature(cfeature.OCEAN, facecolor='#e0f2f1', alpha=0.6)
+        ax_s6.add_feature(cfeature.COASTLINE, linewidth=0.8, edgecolor='#263238')
         val_max = np.nanpercentile(np.abs(diff_cur.values), 98)
-        # 移除 xarray 原生的 add_colorbar=True，避免产生难以分离的 SVG Colorbar
-        im_c = diff_cur.plot(ax=ax_cur, cmap='RdBu_r', vmin=-val_max, vmax=val_max, transform=ccrs.PlateCarree(), add_colorbar=False)
-        ax_cur.set_title('')
-        ax_cur.set_xlabel('')
-        ax_cur.set_ylabel('')
-        
-        ax_cur.set_xticks(np.arange(142, 156, 4), crs=ccrs.PlateCarree())
-        ax_cur.set_yticks(np.arange(-25, -9, 5), crs=ccrs.PlateCarree())
-        ax_cur.xaxis.set_major_formatter(LongitudeFormatter())
-        ax_cur.yaxis.set_major_formatter(LatitudeFormatter())
-        ax_cur.tick_params(axis='both', which='major', direction='out', length=4, width=1, labelsize=9)
-        
-        ax_cur.text(
+        im_s6 = diff_cur.plot(ax=ax_s6, cmap='RdBu_r', vmin=-val_max, vmax=val_max, transform=ccrs.PlateCarree(), add_colorbar=False)
+        ax_s6.set_title('GLORYS12V1 northward velocity contrast (Neg − Pos TPI, 0.494 m)', fontsize=10.2, fontweight='bold', pad=8)
+        ax_s6.set_xlabel('')
+        ax_s6.set_ylabel('')
+        ax_s6.set_xticks(np.arange(142, 156, 4), crs=ccrs.PlateCarree())
+        ax_s6.set_yticks(np.arange(-25, -9, 5), crs=ccrs.PlateCarree())
+        ax_s6.xaxis.set_major_formatter(LongitudeFormatter())
+        ax_s6.yaxis.set_major_formatter(LatitudeFormatter())
+        ax_s6.tick_params(axis='both', which='major', direction='out', length=4, width=1, labelsize=9)
+        ax_s6.text(
             0.96, 0.04,
-            'Coastal/shelf: northward contrast\nOffshore: southward contrast',
-            transform=ax_cur.transAxes, ha='right', va='bottom', fontsize=8.2, fontweight='bold',
-            bbox=dict(facecolor='white', alpha=0.88, edgecolor='none', pad=2.5)
+            'Coastal/shelf: northward contrast (92/113 reefs)\nCentral 16–20°S NDJF: −18.1% (p = 0.088); Annual p = 0.152',
+            transform=ax_s6.transAxes, ha='right', va='bottom', fontsize=8.0, fontweight='bold',
+            bbox=dict(facecolor='white', alpha=0.90, edgecolor='#cccccc', linewidth=0.5, pad=3.0)
         )
+        cax_s6 = fig_s6.add_axes([0.86, 0.18, 0.024, 0.66])
+        cb_s6 = plt.colorbar(im_s6, cax=cax_s6)
+        cb_s6.set_label('Northward velocity diff. (m s⁻¹)', rotation=270, labelpad=16, fontsize=9.5, fontweight='bold')
+        for ext in ('png', 'pdf', 'svg'):
+            fig_s6.savefig(OUTPUT_DIR / f'FigureS7_GLORYS_Circulation.{ext}', dpi=600, bbox_inches='tight')
+        plt.close(fig_s6)
     
     # =========================================================================
     # Panel D: Regional Period Boxplot (Significant reefs, matching main text)
@@ -371,7 +437,7 @@ def create_figure3():
     # =========================================================================
     # Panel Labels & Explicit Colorbars
     # =========================================================================
-    for label, axis in zip(('A', 'B', 'C', 'D'), (ax_hov, ax_phase, ax_cur, ax_box)):
+    for label, axis in zip(('A', 'B', 'C', 'D'), (ax_hov, ax_phase, ax_lag, ax_box)):
         axis.text(
             -0.12, 1.07, label,
             transform=axis.transAxes,
@@ -385,17 +451,6 @@ def create_figure3():
     cax_a = fig.add_axes([0.448, 0.580, 0.014, 0.295])
     cbar_a = plt.colorbar(img, cax=cax_a)
     cbar_a.set_label('ln(1 + COTS tow⁻¹)', rotation=270, labelpad=16, fontsize=9.5, fontweight='bold')
-    
-    if im_c is not None:
-        cax_c = fig.add_axes([0.448, 0.140, 0.014, 0.264])
-        cbar_c = plt.colorbar(im_c, cax=cax_c)
-        cbar_c.set_label(
-            'Northward velocity diff. (m s⁻¹)',
-            rotation=270,
-            labelpad=18,
-            fontsize=9.5,
-            fontweight='bold',
-        )
     
     output_png = OUTPUT_DIR / 'Figure3_Propagation_Dynamics.png'
     output_svg = OUTPUT_DIR / 'Figure3_Propagation_Dynamics.svg'

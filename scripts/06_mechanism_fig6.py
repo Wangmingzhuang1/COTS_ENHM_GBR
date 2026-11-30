@@ -109,14 +109,14 @@ def create_ultimate_figure():
         v = np.nanmax(np.abs(rain_diff.values)) * 0.9
         im_a = rain_diff.plot(ax=ax_rain, cmap='RdBu_r', vmin=-v, vmax=v, add_colorbar=False, transform=ccrs.PlateCarree())
         
-    ax_rain.set_title('Rainfall anomaly (Neg − Pos IPO)', loc='center', fontweight='bold', fontsize=10.5, pad=6)
+    ax_rain.set_title('Rainfall anomaly (Neg − Pos TPI)', loc='center', fontweight='bold', fontsize=10.5, pad=6)
     ax_rain.text(-0.14, 1.09, 'A', transform=ax_rain.transAxes, fontsize=13, fontweight='bold', va='top', ha='left')
     ax_rain.set_xticks(np.arange(142.5, 155, 4), crs=ccrs.PlateCarree())
     ax_rain.set_yticks(np.arange(-25, -9.5, 5), crs=ccrs.PlateCarree())
     ax_rain.xaxis.set_major_formatter(LongitudeFormatter())
     ax_rain.yaxis.set_major_formatter(LatitudeFormatter())
     ax_rain.set_xlabel(''); ax_rain.set_ylabel('')
-    ax_rain.text(0.03, 0.97, 'Red = Wetter in Neg IPO', transform=ax_rain.transAxes, va='top', ha='left', fontsize=8.8, 
+    ax_rain.text(0.03, 0.97, 'Red = Wetter in Neg TPI', transform=ax_rain.transAxes, va='top', ha='left', fontsize=8.8, 
                fontweight='bold', bbox=dict(facecolor='white', alpha=0.85, edgecolor='none', pad=2))
     
     r_coords = {'Pascoe': [143.05015, -12.65779], 'Burdekin': [147.24362, -19.75856], 'Fitzroy': [150.10714, -23.08897]}
@@ -138,7 +138,7 @@ def create_ultimate_figure():
         v = np.nanpercentile(np.abs(chl_diff.values), 98)
         im_b = chl_diff.plot(ax=ax_chl, cmap='RdBu_r', vmin=-v, vmax=v, add_colorbar=False, transform=ccrs.PlateCarree())
         
-    ax_chl.set_title('Chl-a anomaly (Neg − Pos IPO)', loc='center', fontweight='bold', fontsize=10.5, pad=6)
+    ax_chl.set_title('Chl-a anomaly (Neg − Pos TPI)', loc='center', fontweight='bold', fontsize=10.5, pad=6)
     ax_chl.text(-0.14, 1.09, 'B', transform=ax_chl.transAxes, fontsize=13, fontweight='bold', va='top', ha='left')
     ax_chl.set_xticks(np.arange(142.5, 155, 4), crs=ccrs.PlateCarree())
     ax_chl.set_yticks(np.arange(-25, -9.5, 5), crs=ccrs.PlateCarree())
@@ -191,8 +191,8 @@ def create_ultimate_figure():
         median.set_linewidth(1.5)
     from matplotlib.patches import Patch
     ax_box.legend(
-        handles=[Patch(facecolor=COLORS['pos_ipo'], edgecolor='#333333', label='Pos IPO'),
-                 Patch(facecolor=COLORS['neg_ipo'], edgecolor='#333333', label='Neg IPO')],
+        handles=[Patch(facecolor=COLORS['pos_ipo'], edgecolor='#333333', label='Pos TPI'),
+                 Patch(facecolor=COLORS['neg_ipo'], edgecolor='#333333', label='Neg TPI')],
         loc='upper right', frameon=True, facecolor='white', framealpha=0.9, edgecolor='#cccccc', fontsize=8.8
     )
     y_top_max = max(p[2] for p in p_vals)
@@ -204,7 +204,7 @@ def create_ultimate_figure():
     ax_box.set_ylim(-40, y_top_max * 1.18)
     ax_box.set_xticks([1.4, 3.9, 6.4])
     ax_box.set_xticklabels(rivers, fontsize=9.5, fontweight='bold')
-    ax_box.set(ylabel='Annual mean discharge (m$^3$ s$^{-1}$)', title='River discharge by IPO phase')
+    ax_box.set(ylabel='Annual mean discharge (m$^3$ s$^{-1}$)', title='River discharge by TPI phase')
     ax_box.text(-0.14, 1.08, 'C', transform=ax_box.transAxes, fontsize=13, fontweight='bold', va='top', ha='left')
 
     # --- D: Area-Weighted Chl-a Anomaly vs Inverted Annual IPO (1998-2025) ---

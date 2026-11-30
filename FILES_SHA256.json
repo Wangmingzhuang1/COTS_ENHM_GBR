@@ -73,8 +73,8 @@
     },
     {
       "path": "reference_results/tables/direct_ipo_phase_locking_check.csv",
-      "bytes": 2132,
-      "sha256": "ddc5162475433162c43a5c412be9dad2db51104f72997f5c172ff3fe877dd8b7"
+      "bytes": 2839,
+      "sha256": "f62b622ce4c78278d0180487c20a7744c90e054ba482a5abe65846b3524a03c1"
     },
     {
       "path": "reference_results/tables/figure5_summary.csv",
@@ -213,13 +213,13 @@
     },
     {
       "path": "scripts/05_propagation.py",
-      "bytes": 19356,
-      "sha256": "70824f9b857c8b4a2430dd11731d716ad43ad047deba11ebea8544b3b661a56e"
+      "bytes": 23572,
+      "sha256": "3f0eb7887b2ba3abdc9bdac874010bacf8a5d60cb2ada69055a2ee5340cc4e29"
     },
     {
       "path": "scripts/06_mechanism_fig6.py",
       "bytes": 17945,
-      "sha256": "535bfe423bd5358e3cda35015d7e6d098b7227e9d5dbd0547eeb0ae86b2cd783"
+      "sha256": "430d62bf0172e56f05aa32b47eec12acc5d75e18772e5dab1e5c681398afe7f7"
     },
     {
       "path": "scripts/12_consistency_audit.py",
@@ -228,8 +228,8 @@
     },
     {
       "path": "scripts/13_robustness_null_comparison.py",
-      "bytes": 64137,
-      "sha256": "7ae9dc1f653584b96ecd9543f71d26f984e4b79473e200c997b79f93a9b1751f"
+      "bytes": 64317,
+      "sha256": "df80fedcfc1a2278ec76c7977e507791c2eeb604d4dd1f5a11c211974699aa82"
     },
     {
       "path": "scripts/16_conceptual_susceptibility_schematic.py",
@@ -258,8 +258,8 @@
     },
     {
       "path": "scripts/publication_style.py",
-      "bytes": 8929,
-      "sha256": "db67e33a0ab582082de98ab0a49a74a1d338982746d2ab5055a7915bb5516fd6"
+      "bytes": 8817,
+      "sha256": "54a6b7f1f70a356dff079908ecbdd59e914901139e5c30591ab0cc5b88bd8d41"
     },
     {
       "path": "scripts/spectral_inference.py",

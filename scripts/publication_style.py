@@ -71,19 +71,16 @@ def _layout(fig, name):
                 ax.set_yticklabels([])
                 ax.set_ylabel('')
     elif name.startswith('Figure3'):
-        # 严格对齐旧稿 2×2 紧凑布局：A/C 在左 + 右侧竖向 colorbar，B/D 在右（Y 轴均在左）
-        # C 为地图 (aspect 1.25)：w=0.350 -> h=0.310
+        # 2×2 紧凑布局：A 在左上 + 右侧竖向 colorbar，B 在右上，C（未折叠滞后曲线）在左下，D 在右下
         positions = [
             [0.082, 0.555, 0.350, 0.345],  # A: Hovmöller
             [0.618, 0.555, 0.345, 0.345],  # B: Circular-linear phase
-            [0.082, 0.115, 0.350, 0.310],  # C: Meridional velocity diff map
+            [0.082, 0.115, 0.395, 0.310],  # C: Unfolded half-cycle lag cross-correlation
             [0.618, 0.115, 0.345, 0.310],  # D: Regional period boxplot
             [0.444, 0.580, 0.014, 0.295],  # cbar A
-            [0.444, 0.140, 0.014, 0.260],  # cbar C
         ]
-        for i in (4, 5):
-            axes[i].yaxis.set_label_position('right')
-            axes[i].yaxis.set_ticks_position('right')
+        axes[4].yaxis.set_label_position('right')
+        axes[4].yaxis.set_ticks_position('right')
     elif name.startswith('Figure4'):
         # 4 面板紧凑 2×2：上排地图配旧稿左右外侧竖向 colorbar，下排径流箱线图与叶绿素时序图
         # 地图 (aspect 1.25): w=0.320 -> h=0.283

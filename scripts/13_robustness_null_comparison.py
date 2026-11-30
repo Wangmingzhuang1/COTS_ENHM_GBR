@@ -1079,25 +1079,26 @@ def run_direct_ipo_phase_locking_check(periods, residuals, coords, v_speed=31.2,
     _window_contrast(df113, "anom", "Window_Raw113_TPI_neg_minus_pos", "All_113_reefs_1983_2025", 2025)
     _window_contrast(df113[df113["abs_lat"].between(20.0, 23.5)], "anom", "Window_Raw113_TPI_neg_minus_pos", "SouthFitzroy_20_23.5S_113reefs", 2025)
 
-    # 3. Biologically plausible lagged correlation checks (TPI leads adult COTS by +2..+4 yr) on de-lagged 58-reef & all-92 residuals
+    # 3. Biologically plausible lagged correlation checks (TPI leads adult COTS by +2..+4 yr) on de-lagged 58-reef (at both v=31.2 harmonic & v=60.0 event-level speed) & all-92 residuals
     screened = df92[df92["reef_name"].isin(periods["reef_name"])].copy()
     t_cal = 1970.0 + screened["time_years"].to_numpy(dtype=float)
-    screened["t_aligned"] = np.round(t_cal - (screened["abs_lat"].to_numpy(dtype=float) - 15.0) * 111.0 / float(v_speed)).astype(int)
-    ann_delag = screened.groupby("t_aligned")["residual"].mean().sort_index()
-    for span_lbl, yr_max in (("1983_2025", 2025), ("1983_2019", 2019)):
-        sub_s = ann_delag[(ann_delag.index >= 1983) & (ann_delag.index <= yr_max)]
-        for lag_y in (2, 3, 4):
-            t_vec = np.array([ipo_map.get(int(yr) - lag_y, np.nan) for yr in sub_s.index])
-            r_l, p_r, p_e, _, n_l = _bretherton_corr(sub_s.to_numpy(dtype=float), t_vec, n_controls=0)
-            rows.append({
-                "test_type": f"Lagged_Delagged58_vs_TPI_{span_lbl}",
-                "region_or_lag": f"TPI_leads_+{lag_y}yr",
-                "statistic": r_l,
-                "p_param_or_mwu": p_r,
-                "p_stat_boot_L3_or_neff": p_e,
-                "p_ebisuzaki_phase": np.nan,
-                "n_obs": n_l,
-            })
+    for v_lbl, v_val in (("", float(v_speed)), ("_v60", 60.0)):
+        screened["t_aligned"] = np.round(t_cal - (screened["abs_lat"].to_numpy(dtype=float) - 15.0) * 111.0 / v_val).astype(int)
+        ann_delag = screened.groupby("t_aligned")["residual"].mean().sort_index()
+        for span_lbl, yr_max in (("1983_2025", 2025), ("1983_2019", 2019)):
+            sub_s = ann_delag[(ann_delag.index >= 1983) & (ann_delag.index <= yr_max)]
+            for lag_y in (2, 3, 4):
+                t_vec = np.array([ipo_map.get(int(yr) - lag_y, np.nan) for yr in sub_s.index])
+                r_l, p_r, p_e, _, n_l = _bretherton_corr(sub_s.to_numpy(dtype=float), t_vec, n_controls=0)
+                rows.append({
+                    "test_type": f"Lagged_Delagged58{v_lbl}_vs_TPI_{span_lbl}",
+                    "region_or_lag": f"TPI_leads_+{lag_y}yr",
+                    "statistic": r_l,
+                    "p_param_or_mwu": p_r,
+                    "p_stat_boot_L3_or_neff": p_e,
+                    "p_ebisuzaki_phase": np.nan,
+                    "n_obs": n_l,
+                })
 
     ann92 = df92[df92["year"].between(1983, 2025)].groupby("year")["anom"].mean().sort_index()
     for lag_y in (2, 3, 4):
