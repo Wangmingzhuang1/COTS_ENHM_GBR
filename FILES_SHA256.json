@@ -43,8 +43,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6417,
-      "sha256": "90635f752cf1b13dbbec1c2352aa50ff77c0b2c6f984ea9bc0203ce348ef1f1a"
+      "bytes": 6621,
+      "sha256": "b14f723bebb3197678358d423753b7c5be4f5f864b3fc23e5bfa230baad57ffc"
     },
     {
       "path": "reference_results/tables/all_residuals.csv",
@@ -83,8 +83,8 @@
     },
     {
       "path": "reference_results/tables/fixed_period_phase_sensitivity.csv",
-      "bytes": 1307,
-      "sha256": "67c6e3ec130a04666bf4b50a9cc2480015b114e901d69e845e03b55f06c46087"
+      "bytes": 3981,
+      "sha256": "ff2f45452ce17c8e68368b91c7f500443094a7701d392d4c4722fc8588e76072"
     },
     {
       "path": "reference_results/tables/lag_analysis.csv",
@@ -143,8 +143,8 @@
     },
     {
       "path": "reference_results/tables/robustness_null_comparison.txt",
-      "bytes": 12927,
-      "sha256": "917662930e7d97696341babe50ed6c7f26b663a36b8ee2a2946094f56e658ce2"
+      "bytes": 16608,
+      "sha256": "75ff3298ef732d2d5d910bc7e89b54a5231df1ac9acb3257c198de1cba865665"
     },
     {
       "path": "reference_results/tables/significant_reefs.csv",
@@ -228,8 +228,8 @@
     },
     {
       "path": "scripts/13_robustness_null_comparison.py",
-      "bytes": 64317,
-      "sha256": "df80fedcfc1a2278ec76c7977e507791c2eeb604d4dd1f5a11c211974699aa82"
+      "bytes": 64761,
+      "sha256": "53e5e37c92df8fa2f9d43e78e466167c0fcfbd58bbc3770289bc8980cf323287"
     },
     {
       "path": "scripts/16_conceptual_susceptibility_schematic.py",

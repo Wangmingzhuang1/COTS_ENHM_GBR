@@ -874,8 +874,8 @@ def run_phase_aliasing_and_unconditional_diagnostics(periods, residuals, coords,
     return diag_df
 
 
-def run_fixed_period_phase_sensitivity(residuals, coords, periods_to_test=(18.0, 19.0, 20.0, 21.0, 21.3, 22.0, 23.0, 24.0, 25.0), n_iter=500, seed=42):
-    """Evaluate all-58-reef weighted circular-linear phase coherence across a priori fixed periods T=18-25 yr."""
+def run_fixed_period_phase_sensitivity(residuals, coords, periods_to_test=(15.0, 16.0, 17.0, 17.3, 18.0, 19.0, 20.0, 21.0, 21.3, 22.0, 23.0, 24.0, 25.0), n_iter=500, seed=42):
+    """Evaluate all-58 and north-central (<=20.5S, n=49) weighted circular-linear phase coherence across fixed periods T=15-25 yr."""
     coords_idx = coords.set_index("reef_name")
     s_list, l_list = [], []
     for rn, grp in sorted(residuals.groupby("reef_name")):
@@ -886,37 +886,44 @@ def run_fixed_period_phase_sensitivity(residuals, coords, periods_to_test=(18.0,
             continue
         s_list.append((t + 1970.0, vals))
         l_list.append(abs(float(coords_idx.loc[rn, "lat"])))
-    l_arr = np.asarray(l_list)
+    l_arr_all = np.asarray(l_list)
     ks_ns = np.linspace(0.05, 2.0, 1951)
     ks_sn = np.linspace(-2.0, -0.05, 1951)
+    cohorts = [
+        ("all_58", s_list, l_arr_all),
+        ("north_central_49", [s for s, lat in zip(s_list, l_arr_all) if lat <= 20.5], l_arr_all[l_arr_all <= 20.5]),
+    ]
     rows = []
-    for T in periods_to_test:
-        omega = 2.0 * np.pi / float(T)
-        w_list = []
-        for t_yr, vals in s_list:
-            X = np.column_stack([np.cos(omega * t_yr), np.sin(omega * t_yr)])
-            yc = vals - np.mean(vals)
-            coef, _, _, _ = np.linalg.lstsq(X, yc, rcond=None)
-            w_list.append(float(np.sum((X @ coef) ** 2) / np.sum(yc ** 2)))
-        w_arr = np.asarray(w_list)
-        th_arr = _extract_phases(s_list, float(T))
-        R_ns = _scan_resultant(th_arr, l_arr, ks_ns, weights=w_arr)
-        R_sn = _scan_resultant(th_arr, l_arr, ks_sn, weights=w_arr)
-        bi = int(np.argmax(R_ns)); kp, Rp = float(ks_ns[bi]), float(R_ns[bi])
-        bi_s = int(np.argmax(R_sn)); km, Rm = float(ks_sn[bi_s]), float(R_sn[bi_s])
-        spd = float(111.0 / (abs(kp) * float(T) / (2.0 * np.pi)))
-        nulls = _test_directional_nulls(s_list, l_arr, float(T), Rp, k_min=0.05, k_max=2.0,
-                                        weights=w_arr, n_iter=n_iter, seed=seed)
-        rows.append({
-            "period_yr": float(T),
-            "k_ns_rad_per_deg": kp,
-            "speed_km_per_yr": spd,
-            "R_ns_weighted": Rp,
-            "k_alias_rad_per_deg": km,
-            "R_alias_weighted": Rm,
-            "p_ar1": nulls["p_ar1"],
-            "p_block": nulls["p_block"],
-        })
+    for cohort_name, c_s, c_l in cohorts:
+        for T in periods_to_test:
+            omega = 2.0 * np.pi / float(T)
+            w_list = []
+            for t_yr, vals in c_s:
+                X = np.column_stack([np.cos(omega * t_yr), np.sin(omega * t_yr)])
+                yc = vals - np.mean(vals)
+                coef, _, _, _ = np.linalg.lstsq(X, yc, rcond=None)
+                w_list.append(float(np.sum((X @ coef) ** 2) / np.sum(yc ** 2)))
+            w_arr = np.asarray(w_list)
+            th_arr = _extract_phases(c_s, float(T))
+            R_ns = _scan_resultant(th_arr, c_l, ks_ns, weights=w_arr)
+            R_sn = _scan_resultant(th_arr, c_l, ks_sn, weights=w_arr)
+            bi = int(np.argmax(R_ns)); kp, Rp = float(ks_ns[bi]), float(R_ns[bi])
+            bi_s = int(np.argmax(R_sn)); km, Rm = float(ks_sn[bi_s]), float(R_sn[bi_s])
+            spd = float(111.0 / (abs(kp) * float(T) / (2.0 * np.pi)))
+            nulls = _test_directional_nulls(c_s, c_l, float(T), Rp, k_min=0.05, k_max=2.0,
+                                            weights=w_arr, n_iter=n_iter, seed=seed)
+            rows.append({
+                "cohort": cohort_name,
+                "n_reefs": len(c_s),
+                "period_yr": float(T),
+                "k_ns_rad_per_deg": kp,
+                "speed_km_per_yr": spd,
+                "R_ns_weighted": Rp,
+                "k_alias_rad_per_deg": km,
+                "R_alias_weighted": Rm,
+                "p_ar1": nulls["p_ar1"],
+                "p_block": nulls["p_block"],
+            })
     return pd.DataFrame(rows)
 
 
